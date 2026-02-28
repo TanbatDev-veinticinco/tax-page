@@ -1891,9 +1891,10 @@ label.required:after {
 	opacity: 1 !important;
 	padding: 2rem;
 	box-sizing: border-box;
-	/* subtle dark gradient so form stays readable over image */
-	background: linear-gradient(to right, rgba(0,0,0,0.15), rgba(0,0,0,0.45));
+	/* background: linear-gradient(to right, rgba(0,0,0,0.15), rgba(0,0,0,0.45)); */
 }
+
+
 .slider_wrap.slider-static-hero .tp-static-layers .rev_form_wrapper,
 .slider_wrap.slider-static-hero .tp-static-layers .tp-caption {
 	visibility: visible !important;
