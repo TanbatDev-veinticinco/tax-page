@@ -11361,6 +11361,12 @@ figure figcaption,
 .section-subscribe,
 .section-testimonials-home {
     background:#67d9ee;
+	max-width: 100rem;
+	margin: 0 auto;
+}
+.section-subscribe h2,
+.section-testimonials-home h2 {
+	color: #fff;
 }
 
 /* Tooltip */
