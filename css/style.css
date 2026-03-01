@@ -1496,6 +1496,11 @@ label.required:after {
 		font-size: 0.85em;
 	}
 }
+
+/* Keep logo visible in fixed header on Home 2 simple header */
+.top_panel_fixed.menu_center .menu_main_wrap.header_home2_simple .logo {
+	display: block;
+}
 .menu_main_wrap .logo a {
 	display:block;
 	font-size:0.75em;
@@ -4547,7 +4552,8 @@ h1 .wpb_text_column p, h2 .wpb_text_column p, h3 .wpb_text_column p, h4 .wpb_tex
 }
 .fix-block-slider {
 	position: relative;
-	height: 537px;
+	height: auto;
+	min-height: 0;
 	padding-left: 3em!important;
 }
 .sc_section.fix-block-slider::after {
