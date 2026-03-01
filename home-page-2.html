@@ -74,6 +74,8 @@
       type="text/css"
       media="all"
     />
+    <!-- EmailJS SDK -->
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
     <script
       type="text/javascript"
       src="js/vendor/jquery.js?ver=1.11.2"
@@ -713,7 +715,7 @@
                     border-color: rgba(34, 34, 34, 1);
                   "
                 >
-                          <div class="sc_section fix-block-slider">
+                  <div class="sc_section fix-block-slider">
                     <div
                       class="sc_contact_form sc_contact_form_slider sc_contact_form_standard"
                     >
@@ -723,11 +725,10 @@
                         Free Consultation!
                       </h2>
 
+                      <!-- UPDATED FORM WITH EMAILJS -->
                       <form
                         id="sc_contact_form_1494081152"
                         data-formtype="contact"
-                        method="post"
-                        action="admin-ajax.php"
                       >
                         <div class="sc_contact_form_info">
                           <div
@@ -741,9 +742,11 @@
                             <input
                               id="sc_contact_form_username"
                               type="text"
-                              name="username"
+                              name="from_name"
                               placeholder="Name *"
+                              required
                             />
+                            <span class="error-text" id="error_username"></span>
                           </div>
                           <div
                             class="sc_contact_form_item sc_contact_form_field label_over"
@@ -753,10 +756,12 @@
                             >
                             <input
                               id="sc_contact_form_email"
-                              type="text"
-                              name="email"
+                              type="email"
+                              name="from_email"
                               placeholder="E-mail *"
+                              required
                             />
+                            <span class="error-text" id="error_email"></span>
                           </div>
                           <div
                             class="sc_contact_form_item sc_contact_form_field label_over"
@@ -766,10 +771,12 @@
                             >
                             <input
                               id="sc_contact_form_subj"
-                              type="text"
-                              name="subject"
+                              type="tel"
+                              name="phone_number"
                               placeholder="Phone"
+                              required
                             />
+                            <span class="error-text" id="error_phone"></span>
                           </div>
                         </div>
                         <div
@@ -782,12 +789,17 @@
                             id="sc_contact_form_message"
                             name="message"
                             placeholder="Message"
+                            required
                           ></textarea>
+                          <span class="error-text" id="error_message"></span>
                         </div>
                         <div
                           class="sc_contact_form_item sc_contact_form_button"
                         >
-                          <button>Submit your message</button>
+                          <button type="submit">
+                            Submit your message
+                            <i class="fas fa-spinner spinner"></i>
+                          </button>
                         </div>
                         <div class="result sc_infobox"></div>
                       </form>
@@ -1984,5 +1996,185 @@
       src="js/custom/core.messages.min.js"
     ></script>
     <script type="text/javascript" src="js/custom/shortcodes.js"></script>
+
+    <!-- EmailJS Integration Script -->
+    <script type="text/javascript">
+      (function(){
+        // Initialize EmailJS with your Public Key
+        emailjs.init("isU_S4SvMwbfVheX0"); // REPLACE THIS
+      })();
+
+      // Get form element
+      var contactForm = document.getElementById('sc_contact_form_1494081152');
+      var submitButton = contactForm.querySelector('button[type="submit"]');
+      var resultDiv = contactForm.querySelector('.result.sc_infobox');
+
+      // Email validation
+      function validateEmail(email) {
+        var re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        return re.test(email);
+      }
+
+      // Phone validation
+      function validatePhone(phone) {
+        return phone.trim().length >= 10;
+      }
+
+      // Show error
+      function showError(fieldId, message) {
+        var input = document.getElementById(fieldId);
+        var errorSpan = document.getElementById('error_' + fieldId.replace('sc_contact_form_', ''));
+        
+        input.classList.add('error');
+        errorSpan.textContent = message;
+        errorSpan.classList.add('show');
+      }
+
+      // Clear error
+      function clearError(fieldId) {
+        var input = document.getElementById(fieldId);
+        var errorSpan = document.getElementById('error_' + fieldId.replace('sc_contact_form_', ''));
+        
+        input.classList.remove('error');
+        errorSpan.classList.remove('show');
+      }
+
+      // Clear all errors
+      function clearAllErrors() {
+        var inputs = contactForm.querySelectorAll('input, textarea');
+        inputs.forEach(function(input) {
+          input.classList.remove('error');
+        });
+        
+        var errors = contactForm.querySelectorAll('.error-text');
+        errors.forEach(function(error) {
+          error.classList.remove('show');
+        });
+      }
+
+      // Show result message
+      function showResult(message, isSuccess) {
+        resultDiv.textContent = message;
+        resultDiv.className = 'result sc_infobox show ' + (isSuccess ? 'success' : 'error');
+        
+        // Auto-hide after 5 seconds
+        setTimeout(function() {
+          resultDiv.classList.remove('show');
+        }, 5000);
+      }
+
+      // Form validation
+      function validateForm() {
+        clearAllErrors();
+        var isValid = true;
+
+        // Validate name
+        var name = document.getElementById('sc_contact_form_username').value.trim();
+        if (name.length < 2) {
+          showError('sc_contact_form_username', 'Name must be at least 2 characters');
+          isValid = false;
+        }
+
+        // Validate email
+        var email = document.getElementById('sc_contact_form_email').value.trim();
+        if (!validateEmail(email)) {
+          showError('sc_contact_form_email', 'Please enter a valid email address');
+          isValid = false;
+        }
+
+        // Validate phone
+        var phone = document.getElementById('sc_contact_form_subj').value.trim();
+        if (!validatePhone(phone)) {
+          showError('sc_contact_form_subj', 'Please enter a valid phone number');
+          isValid = false;
+        }
+
+        // Validate message
+        var message = document.getElementById('sc_contact_form_message').value.trim();
+        if (message.length < 10) {
+          showError('sc_contact_form_message', 'Message must be at least 10 characters');
+          isValid = false;
+        }
+
+        return isValid;
+      }
+
+      // Handle form submission
+      contactForm.addEventListener('submit', function(event) {
+        event.preventDefault();
+
+        // Validate form
+        if (!validateForm()) {
+          return;
+        }
+
+        // Show loading state
+        submitButton.disabled = true;
+        submitButton.classList.add('loading');
+
+        // Send email using EmailJS
+        emailjs.sendForm(
+          'service_d1o716v',      // REPLACE THIS
+          'template_zpco9sr',     // REPLACE THIS
+          contactForm
+        )
+        .then(function(response) {
+          console.log('SUCCESS!', response.status, response.text);
+          
+          // Show success message
+          showResult('Thank you! Your consultation request has been sent successfully. We will contact you soon.', true);
+          
+          // Reset form
+          contactForm.reset();
+          
+          // Reset button state
+          submitButton.disabled = false;
+          submitButton.classList.remove('loading');
+        })
+        .catch(function(error) {
+          console.log('FAILED...', error);
+          
+          // Show error message
+          showResult('Sorry, there was an error sending your message. Please try again or contact us directly.', false);
+          
+          // Reset button state
+          submitButton.disabled = false;
+          submitButton.classList.remove('loading');
+        });
+      });
+
+      // Real-time validation
+      document.getElementById('sc_contact_form_username').addEventListener('blur', function() {
+        if (this.value.trim().length > 0 && this.value.trim().length < 2) {
+          showError('sc_contact_form_username', 'Name must be at least 2 characters');
+        }
+      });
+
+      document.getElementById('sc_contact_form_email').addEventListener('blur', function() {
+        if (this.value.trim().length > 0 && !validateEmail(this.value)) {
+          showError('sc_contact_form_email', 'Please enter a valid email address');
+        }
+      });
+
+      document.getElementById('sc_contact_form_subj').addEventListener('blur', function() {
+        if (this.value.trim().length > 0 && !validatePhone(this.value)) {
+          showError('sc_contact_form_subj', 'Please enter a valid phone number');
+        }
+      });
+
+      document.getElementById('sc_contact_form_message').addEventListener('blur', function() {
+        if (this.value.trim().length > 0 && this.value.trim().length < 10) {
+          showError('sc_contact_form_message', 'Message must be at least 10 characters');
+        }
+      });
+
+      // Clear errors on focus
+      var formInputs = contactForm.querySelectorAll('input, textarea');
+      formInputs.forEach(function(input) {
+        input.addEventListener('focus', function() {
+          clearError(this.id);
+        });
+      });
+    </script>
   </body>
 </html>
